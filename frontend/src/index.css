@@ -1,0 +1,561 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Fira+Code&display=swap');
+
+
+:root {
+  /* ChatGPT-inspired Premium Dark Palette */
+  --bg-dark: #343541;
+  /* ChatGPT Dark BG */
+  --bg-sidebar: #202123;
+  /* ChatGPT Sidebar */
+  --bg-light: #444654;
+  /* Message Bubble / Header */
+  --text-primary: #ECECF1;
+  --text-secondary: #C5C5D2;
+  --accent-color: #10a37f;
+  /* ChatGPT Green */
+  --accent-hover: #1a7f64;
+  --border-color: rgba(255, 255, 255, 0.1);
+
+  /* Glass effects for "WOW" factor */
+  --glass-bg: rgba(52, 53, 65, 0.7);
+  --glass-border: rgba(255, 255, 255, 0.05);
+  --blur: 20px;
+}
+
+body {
+  margin: 0;
+  font-family: 'Inter', sans-serif;
+  background-color: var(--bg-dark);
+  color: var(--text-primary);
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* Layout */
+#root {
+  display: flex;
+  height: 100vh;
+  width: 100vw;
+}
+
+/* Sidebar Styling */
+.sidebar {
+  width: 260px;
+  background-color: var(--bg-sidebar);
+  display: flex;
+  flex-direction: column;
+  padding: 10px;
+  border-right: 1px solid var(--border-color);
+  z-index: 20;
+  transition: transform 0.3s ease;
+}
+
+.brand {
+  padding: 10px 15px;
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.new-chat-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 15px;
+  background: transparent;
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  color: var(--text-primary);
+  cursor: pointer;
+  font-size: 0.9rem;
+  transition: background 0.2s;
+  justify-content: flex-start;
+  margin-bottom: 20px;
+}
+
+.new-chat-btn:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.nav-item {
+  padding: 12px 15px;
+  border-radius: 6px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+  transition: all 0.2s;
+  margin-bottom: 2px;
+}
+
+.nav-item:hover,
+.nav-item.active {
+  background: #2A2B32;
+  color: var(--text-primary);
+}
+
+.menu-label {
+  padding: 10px 15px;
+  font-size: 0.75rem;
+  color: #666;
+  text-transform: uppercase;
+  font-weight: 600;
+  margin-top: 10px;
+}
+
+/* Chat Area */
+.chat-container {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  height: 100%;
+  background-color: var(--bg-dark);
+}
+
+.messages-list {
+  flex: 1;
+  overflow-y: auto;
+  padding-bottom: 150px;
+  /* Space for input */
+  display: flex;
+  flex-direction: column;
+}
+
+.message-row {
+  width: 100%;
+  padding: 30px 0;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+  display: flex;
+  justify-content: center;
+}
+
+/* Zebra striping for bot messages */
+.message-row:nth-child(even) {
+  /* Assuming user is odd, bot is even in simple flow, but cleaner to check role */
+  background-color: transparent;
+}
+
+/* Explicit assistant styling if we wrap row based on role in React, 
+   but since React loops messages, let's rely on child targeting or inline styles from JSX.
+   For now, we make sure bot messages usually have a slightly different bg if we controlled the row container.
+   Actually, standard ChatGPT has bot messages with a lighter bg (#444654). */
+
+.message-row.bot-row {
+  background-color: var(--bg-light);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+  border-top: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+.message-content {
+  width: 100%;
+  max-width: 48rem;
+  /* approximate standard reading width */
+  margin: 0 auto;
+  display: flex;
+  gap: 25px;
+  padding: 0 20px;
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+.avatar {
+  min-width: 30px;
+  min-height: 30px;
+  width: 30px;
+  height: 30px;
+  border-radius: 4px;
+  /* ChatGPT style is square-ish rounded */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+}
+
+.avatar.bot {
+  background: var(--accent-color);
+  color: white;
+  font-size: 1rem;
+}
+
+.avatar.user {
+  background: #5436DA;
+  color: white;
+  font-size: 1rem;
+}
+
+.bubble {
+  /* Resetting bubble styles to text-only look */
+  background: transparent;
+  padding: 0;
+  border: none;
+  box-shadow: none;
+  color: var(--text-primary);
+  white-space: pre-wrap;
+  /* Preserve formatting */
+}
+
+/* Welcome / Zero State */
+.welcome-hero {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-primary);
+  margin-bottom: 100px;
+}
+
+.hero-title {
+  font-size: 2.25rem;
+  font-weight: 600;
+  margin-bottom: 40px;
+}
+
+.suggestion-grid {
+  display: flex;
+  gap: 15px;
+  flex-wrap: wrap;
+  justify-content: center;
+  max-width: 800px;
+}
+
+.suggestion-card {
+  background: transparent;
+  border: 1px solid var(--border-color);
+  padding: 12px 18px;
+  border-radius: 6px;
+  cursor: pointer;
+  text-align: center;
+  min-width: 150px;
+  transition: background 0.2s;
+}
+
+.suggestion-card:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.suggestion-card h3 {
+  font-size: 0.9rem;
+  font-weight: 600;
+  margin: 5px 0;
+}
+
+.suggestion-card p {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  margin: 0;
+}
+
+/* Input Area */
+.input-area {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  background-image: linear-gradient(180deg, rgba(53, 55, 64, 0), #353740 58.85%);
+  padding: 40px 0;
+  display: flex;
+  justify-content: center;
+}
+
+.input-area-inner {
+  position: relative;
+  width: 100%;
+  max-width: 48rem;
+  display: flex;
+  background: #40414F;
+  border: 1px solid rgba(32, 33, 35, 0.5);
+  border-radius: 6px;
+  /* slightly smaller radius */
+  box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
+  align-items: center;
+  padding-right: 10px;
+}
+
+.input-area input {
+  width: 100%;
+  background: transparent;
+  border: none;
+  color: white;
+  padding: 16px;
+  font-size: 1rem;
+  outline: none;
+  line-height: 1.5;
+  font-family: inherit;
+  max-height: 200px;
+  /* if textarea */
+}
+
+.send-btn {
+  background: transparent;
+  border: none;
+  border-radius: 6px;
+  width: 35px;
+  height: 35px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #8e8ea0;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.send-btn:hover {
+  background: #202123;
+  color: var(--text-primary);
+}
+
+.send-btn.active {
+  background: var(--accent-color);
+  color: white;
+}
+
+/* Loading Dot */
+.dot-pulse {
+  font-style: italic;
+  color: var(--text-secondary);
+}
+
+/* Planner Form Styles */
+.planner-form-card {
+  background: var(--bg-light);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 30px;
+  width: 100%;
+  max-width: 600px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+}
+
+.planner-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.form-group label {
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.form-group input,
+.form-group textarea {
+  background: #353740 !important;
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  padding: 12px;
+  color: white;
+  font-family: inherit;
+  font-size: 0.95rem;
+}
+
+.form-group input:focus,
+.form-group textarea:focus {
+  border-color: var(--accent-color);
+  outline: none;
+}
+
+.plan-result {
+  width: 100%;
+  max-width: 800px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding-bottom: 50px;
+}
+
+.plan-content {
+  background: var(--bg-light);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 30px;
+  line-height: 1.6;
+}
+
+.secondary-btn {
+  background: transparent;
+  border: 1px solid var(--border-color);
+  color: white;
+  padding: 10px 20px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.2s;
+  align-self: center;
+}
+
+.secondary-btn:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+/* Sessions List in Sidebar */
+.sessions-list {
+  max-height: 250px;
+  overflow-y: auto;
+  margin-bottom: 20px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.nav-item.empty {
+  font-style: italic;
+  font-size: 0.8rem;
+  opacity: 0.6;
+  padding: 10px 15px;
+}
+
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+/* Animations */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.4s ease-out forwards;
+}
+
+/* Home Layout and Content Area */
+.home-layout {
+  display: flex;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  background-color: var(--bg-dark);
+}
+
+.content-area {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  height: 100%;
+}
+
+/* Study Planner Styles */
+.study-planner-container {
+  flex: 1;
+  padding: 40px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow-y: auto;
+}
+
+.page-header {
+  text-align: center;
+  margin-bottom: 50px;
+  max-width: 600px;
+}
+
+.page-header h1 {
+  font-size: 2.5rem;
+  margin-bottom: 10px;
+  color: white;
+}
+
+.page-header p {
+  color: var(--text-secondary);
+  font-size: 1.1rem;
+}
+
+.placeholder-card {
+  background: var(--bg-light);
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  padding: 50px;
+  text-align: center;
+  max-width: 500px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+}
+
+.placeholder-card .icon {
+  font-size: 3rem;
+  margin-bottom: 20px;
+}
+
+.placeholder-card h2 {
+  margin-bottom: 15px;
+  color: white;
+}
+
+.placeholder-card p {
+  color: var(--text-secondary);
+  margin-bottom: 30px;
+  line-height: 1.6;
+}
+
+.primary-btn {
+  background: var(--accent-color);
+  color: white;
+  border: none;
+  padding: 12px 24px;
+  border-radius: 6px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.primary-btn:hover {
+  background: var(--accent-hover);
+}
+
+/* Markdown and Code styling */
+code {
+  background: rgba(0, 0, 0, 0.3);
+  padding: 2px 4px;
+  border-radius: 4px;
+  font-family: 'Fira Code', monospace;
+  font-size: 0.9em;
+}
+
+pre {
+  background: #000;
+  padding: 15px;
+  border-radius: 8px;
+  overflow-x: auto;
+  margin: 10px 0;
+  border: 1px solid var(--border-color);
+}
+
+pre code {
+  background: transparent;
+  padding: 0;
+}
